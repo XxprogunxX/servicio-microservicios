@@ -178,25 +178,4 @@ npm run build
 npm run test:coverage
 ```
 
-## 🎯 Próximas Mejoras
 
-- [ ] **Docker containers** para servicios
-- [ ] **Kubernetes** para deployment
-- [ ] **Monitoring** con Prometheus
-- [ ] **Alerting** con Slack/Discord
-- [ ] **Performance testing** con Lighthouse
-- [ ] **E2E testing** con Playwright
-
-## 📞 Soporte
-
-Para problemas con el pipeline:
-
-1. Revisar logs en GitHub Actions
-2. Ejecutar comandos localmente
-3. Verificar configuración
-4. Crear issue con detalles
-
----
-
-**Última actualización**: $(date)
-**Versión del pipeline**: 1.0.0

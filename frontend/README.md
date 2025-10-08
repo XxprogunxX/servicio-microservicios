@@ -179,14 +179,3 @@ fix: corrección de bug
 docs: actualización de documentación
 test: agregar o modificar pruebas
 ```
-
-## 📞 Soporte
-
-Para preguntas sobre el frontend:
-- **Issues**: [GitHub Issues](https://github.com/javie/sistema-escolar/issues)
-- **Email**: javie@example.com
-
----
-
-**Última actualización**: 2025-01-08  
-**Versión**: 1.0.0

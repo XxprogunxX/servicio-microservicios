@@ -175,14 +175,6 @@ npm test src/patterns/__tests__/ModalFactory.test.js
 - [React Architecture](https://react.dev/learn)
 - [Node.js Best Practices](https://github.com/goldbergyoni/nodebestpractices)
 
-## 📞 Contacto
-
-Para preguntas sobre los diagramas:
-- **Autor**: José Miguel Jiménez Enriquez
-- **Email**: javie@example.com
-- **GitHub**: @javie
-- **Issues**: [Crear issue](https://github.com/javie/sistema-escolar/issues)
-
 ---
 
 **Última actualización**: 2025-01-08
