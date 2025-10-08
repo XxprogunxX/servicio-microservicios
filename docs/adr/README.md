@@ -153,14 +153,6 @@ YYYY-MM-DD
 - **Discusión**: GitHub Issues
 - **Notificaciones**: GitHub notifications
 
-## Contacto y Soporte
-
-Para preguntas sobre los ADRs:
-- **Autor**: José Miguel Jiménez Enriquez
-- **Email**: javie@example.com
-- **GitHub**: @javie
-- **Issues**: [Crear issue](https://github.com/javie/sistema-escolar/issues)
-
 ---
 
 **Última actualización**: 2025-01-08
