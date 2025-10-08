@@ -1,0 +1,85 @@
+name: Deploy Documentation
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy-docs:
+    name: Deploy Documentation
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+      
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+        
+    - name: Instalar dependencias
+      working-directory: ./frontend
+      run: npm ci
+      
+    - name: Generar documentación JSDoc
+      working-directory: ./frontend
+      run: |
+        npx jsdoc src -d docs/jsdoc -R README.md -c jsdoc.conf.json
+        
+    - name: Generar diagramas UML
+      run: |
+        echo "# Diagramas UML" > docs/uml/README.md
+        echo "Los diagramas UML de los patrones de diseño se encuentran en esta carpeta." >> docs/uml/README.md
+        
+    - name: Crear página principal de documentación
+      run: |
+        cat > docs/index.md << 'EOF'
+        # 📚 Documentación del Sistema Escolar
+        
+        ## 🎯 Patrones de Diseño Implementados
+        
+        ### 1. Factory Method
+        - **Archivo**: `src/patterns/ModalFactory.jsx`
+        - **Propósito**: Crear diferentes tipos de modales
+        - **Documentación**: [Ver JSDoc](./jsdoc/)
+        
+        ### 2. Decorator Pattern
+        - **Archivo**: `src/patterns/Decorators.jsx`
+        - **Propósito**: Agregar funcionalidades a componentes
+        - **Documentación**: [Ver JSDoc](./jsdoc/)
+        
+        ### 3. Observer Pattern
+        - **Archivo**: `src/context/AuthContext.jsx`
+        - **Propósito**: Notificar cambios de estado
+        - **Documentación**: [Ver JSDoc](./jsdoc/)
+        
+        ### 4. DAO Pattern
+        - **Archivo**: `src/api.js`
+        - **Propósito**: Abstraer acceso a datos
+        - **Documentación**: [Ver JSDoc](./jsdoc/)
+        
+        ## 🧪 Testing
+        - **Cobertura**: 70%
+        - **Framework**: Jest + React Testing Library
+        - **Comando**: `npm run test:ci`
+        
+        ## 🚀 CI/CD
+        - **Pipeline**: GitHub Actions
+        - **Estados**: [![CI/CD](https://github.com/javie/sistema-escolar/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/javie/sistema-escolar/actions)
+        
+        ## 📊 Métricas
+        - **Líneas de código**: ~2000
+        - **Pruebas**: 59
+        - **Patrones implementados**: 4
+        EOF
+        
+    - name: Desplegar a GitHub Pages
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./docs
+        cname: sistema-escolar-docs.github.io

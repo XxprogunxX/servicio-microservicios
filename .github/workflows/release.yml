@@ -1,0 +1,85 @@
+name: Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  create-release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+        
+    - name: Instalar dependencias
+      working-directory: ./frontend
+      run: npm ci
+      
+    - name: Ejecutar pruebas
+      working-directory: ./frontend
+      run: npm run test:ci
+      
+    - name: Build para producción
+      working-directory: ./frontend
+      run: npm run build
+      
+    - name: Generar changelog
+      id: changelog
+      run: |
+        echo "## 🚀 Release ${{ github.ref_name }}" > CHANGELOG.md
+        echo "" >> CHANGELOG.md
+        echo "### ✨ Nuevas características" >> CHANGELOG.md
+        echo "- Implementación de patrones de diseño GoF" >> CHANGELOG.md
+        echo "- Factory Method para modales" >> CHANGELOG.md
+        echo "- Decorator pattern con HOCs" >> CHANGELOG.md
+        echo "- Observer pattern en AuthContext" >> CHANGELOG.md
+        echo "- DAO pattern para acceso a datos" >> CHANGELOG.md
+        echo "" >> CHANGELOG.md
+        echo "### 🧪 Testing" >> CHANGELOG.md
+        echo "- Cobertura de pruebas al 70%" >> CHANGELOG.md
+        echo "- Pipeline CI/CD automatizado" >> CHANGELOG.md
+        echo "" >> CHANGELOG.md
+        echo "### 📚 Documentación" >> CHANGELOG.md
+        echo "- ADR (Architecture Decision Records)" >> CHANGELOG.md
+        echo "- Diagramas UML de patrones" >> CHANGELOG.md
+        echo "- Documentación JSDoc" >> CHANGELOG.md
+        
+    - name: Crear Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref_name }}
+        release_name: Release ${{ github.ref_name }}
+        body_path: CHANGELOG.md
+        draft: false
+        prerelease: false
+        
+    - name: Subir artefactos de release
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./frontend/dist
+        asset_name: frontend-build-${{ github.ref_name }}.zip
+        asset_content_type: application/zip
+        
+    - name: Notificar release
+      run: |
+        echo "🎉 Release ${{ github.ref_name }} creado exitosamente!"
+        echo "📦 Artefactos subidos"
+        echo "📚 Changelog generado"

@@ -1,0 +1,112 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  validate-pr:
+    name: Validate Pull Request
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout código
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+        
+    - name: Instalar dependencias Frontend
+      working-directory: ./frontend
+      run: npm ci
+      
+    - name: Verificar formato de código
+      working-directory: ./frontend
+      run: |
+        echo "🔍 Verificando formato de código..."
+        npm run lint
+        
+    - name: Ejecutar pruebas unitarias
+      working-directory: ./frontend
+      run: |
+        echo "🧪 Ejecutando pruebas unitarias..."
+        npm run test:ci
+        
+    - name: Verificar cobertura de pruebas
+      working-directory: ./frontend
+      run: |
+        echo "📊 Verificando cobertura de pruebas..."
+        npm run test:coverage
+        
+    - name: Verificar build
+      working-directory: ./frontend
+      run: |
+        echo "🏗️ Verificando build..."
+        npm run build
+        
+    - name: Verificar servicios backend
+      run: |
+        echo "🔧 Verificando servicios backend..."
+        for service in api-gateway servicio-inscripciones servicio-pagos; do
+          echo "Verificando $service..."
+          cd services/$service
+          npm ci
+          node -c server.js
+          cd ../..
+        done
+        
+    - name: Comentar en PR
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { data: comments } = await github.rest.issues.listComments({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            issue_number: context.issue.number,
+          });
+          
+          const botComment = comments.find(comment => 
+            comment.user.type === 'Bot' && 
+            comment.body.includes('🤖 Validación de PR')
+          );
+          
+          const commentBody = `
+          ## 🤖 Validación de PR
+          
+          ### ✅ Verificaciones Completadas
+          - [x] Formato de código (ESLint)
+          - [x] Pruebas unitarias
+          - [x] Cobertura de pruebas
+          - [x] Build de aplicación
+          - [x] Verificación de servicios backend
+          
+          ### 📊 Resumen
+          - **Estado**: ✅ Todas las verificaciones pasaron
+          - **Cobertura**: Ver reporte de cobertura en artifacts
+          - **Build**: ✅ Exitoso
+          
+          ### 🚀 Próximos pasos
+          Este PR está listo para merge una vez que sea aprobado por los revisores.
+          `;
+          
+          if (botComment) {
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: botComment.id,
+              body: commentBody
+            });
+          } else {
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: commentBody
+            });
+          }

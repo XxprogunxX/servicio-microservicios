@@ -1,0 +1,101 @@
+version: 2
+updates:
+  # Frontend dependencies
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "javie"
+    assignees:
+      - "javie"
+    commit-message:
+      prefix: "chore(frontend)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "frontend"
+      - "javascript"
+
+  # API Gateway dependencies
+  - package-ecosystem: "npm"
+    directory: "/services/api-gateway"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "javie"
+    assignees:
+      - "javie"
+    commit-message:
+      prefix: "chore(api-gateway)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "backend"
+      - "api-gateway"
+
+  # Servicio Inscripciones dependencies
+  - package-ecosystem: "npm"
+    directory: "/services/servicio-inscripciones"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "javie"
+    assignees:
+      - "javie"
+    commit-message:
+      prefix: "chore(inscripciones)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "backend"
+      - "inscripciones"
+
+  # Servicio Pagos dependencies
+  - package-ecosystem: "npm"
+    directory: "/services/servicio-pagos"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "javie"
+    assignees:
+      - "javie"
+    commit-message:
+      prefix: "chore(pagos)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "backend"
+      - "pagos"
+
+  # GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "javie"
+    assignees:
+      - "javie"
+    commit-message:
+      prefix: "chore(ci)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "ci"
+      - "github-actions"
