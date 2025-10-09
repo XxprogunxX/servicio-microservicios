@@ -18,9 +18,9 @@
 
 // Configuración base de la API
 const API_CONFIG = {
-  BASE_URL: import.meta.env.PROD 
-    ? 'https://api-gateway-bimt.onrender.com/api'
-    : 'http://localhost:3000/api',
+  BASE_URL: typeof window !== 'undefined' && window.location.hostname === 'localhost' 
+    ? 'http://localhost:3000/api'
+    : 'https://api-gateway-bimt.onrender.com/api',
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3
 };
