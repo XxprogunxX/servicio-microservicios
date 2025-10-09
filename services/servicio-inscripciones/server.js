@@ -3,11 +3,14 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Configuración para desarrollo local
+console.log(`📚 Servicio Inscripciones - Modo: DESARROLLO LOCAL`);
 
 // Simulación de base de datos en memoria
 const materiasDB = {
@@ -20,7 +23,55 @@ const inscripcionesDB = [];
 
 // Endpoint para obtener todas las materias (usado por el frontend)
 app.get('/materias', (req, res) => {
+    console.log(`[Inscripciones] Obteniendo lista de materias`);
     res.json(Object.values(materiasDB));
+});
+
+// Endpoint para obtener materias inscritas por estudiante
+app.get('/estudiante/:matricula', (req, res) => {
+    const { matricula } = req.params;
+    console.log(`[Inscripciones] Obteniendo materias inscritas para estudiante: ${matricula}`);
+    
+    // Simulación de materias inscritas
+    const materiasInscritas = [
+        { id: 'MAT101', nombre: 'Cálculo Diferencial', estado: 'CONFIRMADA' },
+        { id: 'PROG301', nombre: 'Estructura de Datos', estado: 'CONFIRMADA' }
+    ];
+    
+    res.json(materiasInscritas);
+});
+
+// Endpoint para inscribir materia
+app.post('/inscribir', (req, res) => {
+    const { matricula, materiaId } = req.body;
+    console.log(`[Inscripciones] Inscripción solicitada - Estudiante: ${matricula}, Materia: ${materiaId}`);
+
+    const materia = materiasDB[materiaId];
+    if (!materia) {
+        return res.status(404).json({ error: 'Materia no encontrada' });
+    }
+
+    if (materia.inscritos >= materia.cupo) {
+        return res.status(400).json({ error: 'No hay cupo disponible.' });
+    }
+
+    // Simulación de inscripción exitosa
+    res.status(201).json({ 
+        success: true, 
+        message: 'Inscripción exitosa',
+        materia: materia
+    });
+});
+
+// Endpoint para cancelar inscripción
+app.delete('/cancelar', (req, res) => {
+    const { matricula, materiaId } = req.body;
+    console.log(`[Inscripciones] Cancelación solicitada - Estudiante: ${matricula}, Materia: ${materiaId}`);
+
+    res.status(200).json({ 
+        success: true, 
+        message: 'Inscripción cancelada exitosamente'
+    });
 });
 
 // Endpoint para procesar una inscripción
