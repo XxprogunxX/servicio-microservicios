@@ -132,21 +132,56 @@ jobs:
         
     - name: Start all services
       run: |
-        # Start services in background
-        cd services/api-gateway && node server.js &
-        cd ../servicio-inscripciones && node server.js &
-        cd ../servicio-pagos && node server.js &
+        # Start services in background with proper process management
+        cd services/api-gateway
+        nohup node server.js > api-gateway.log 2>&1 &
+        API_GATEWAY_PID=$!
+        
+        cd ../servicio-inscripciones  
+        nohup node server.js > inscripciones.log 2>&1 &
+        INSCRIPCIONES_PID=$!
+        
+        cd ../servicio-pagos
+        nohup node server.js > pagos.log 2>&1 &
+        PAGOS_PID=$!
+        
         cd ../..
         
-        # Wait for services to start
-        sleep 10
+        # Wait for services to start and verify they're running
+        echo "Esperando que los servicios se inicien..."
+        sleep 15
+        
+        # Check if processes are still running
+        if ! kill -0 $API_GATEWAY_PID 2>/dev/null; then
+          echo "API Gateway no se inició correctamente"
+          cat services/api-gateway/api-gateway.log
+          exit 1
+        fi
+        
+        if ! kill -0 $INSCRIPCIONES_PID 2>/dev/null; then
+          echo "Servicio Inscripciones no se inició correctamente"
+          cat services/servicio-inscripciones/inscripciones.log
+          exit 1
+        fi
+        
+        if ! kill -0 $PAGOS_PID 2>/dev/null; then
+          echo "Servicio Pagos no se inició correctamente"
+          cat services/servicio-pagos/pagos.log
+          exit 1
+        fi
         
         # Test API Gateway connectivity
+        echo "Probando conectividad del API Gateway..."
         curl -f http://localhost:3000/health || exit 1
         
         # Test service connectivity
+        echo "Probando conectividad del Servicio Inscripciones..."
         curl -f http://localhost:3001/health || exit 1
+        
+        echo "Probando conectividad del Servicio Pagos..."
         curl -f http://localhost:3002/health || exit 1
+        
+        echo "Todos los servicios están funcionando correctamente"
         
     - name: Test frontend build
       working-directory: ./frontend
