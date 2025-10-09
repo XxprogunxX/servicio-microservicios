@@ -18,7 +18,7 @@
 
 // Configuración base de la API
 const API_CONFIG = {
-  BASE_URL: process.env.NODE_ENV === 'production' 
+  BASE_URL: import.meta.env.PROD 
     ? 'https://api-gateway-bimt.onrender.com/api'
     : 'http://localhost:3000/api',
   TIMEOUT: 10000,
