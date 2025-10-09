@@ -1,7 +1,7 @@
 # 🎓 Sistema Escolar - Gestión de Inscripciones y Pagos
 
-[![CI/CD Pipeline](https://github.com/javie/sistema-escolar/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/javie/sistema-escolar/actions)
-[![Test Coverage](https://codecov.io/gh/javie/sistema-escolar/branch/main/graph/badge.svg)](https://codecov.io/gh/javie/sistema-escolar)
+[![CI/CD Pipeline](https://github.com/XxprogunxX/servicio-microservicios/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/XxprogunxX/servicio-microservicios/actions)
+[![Test Coverage](https://codecov.io/gh/XxprogunxX/servicio-microservicios/branch/main/graph/badge.svg)](https://codecov.io/gh/XxprogunxX/servicio-microservicios)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 ## 📋 Descripción
@@ -63,7 +63,7 @@ Sistema de gestión escolar desarrollado con **React** y **Node.js** que impleme
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/javie/sistema-escolar.git
+git clone https://github.com/XxprogunxX/servicio-microservicios.git
 cd sistema-escolar
 
 # 2. Instalar dependencias del frontend

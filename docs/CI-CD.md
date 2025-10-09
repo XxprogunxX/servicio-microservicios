@@ -155,7 +155,7 @@ npm run docs:serve
 - **JSDoc**: `docs/jsdoc/`
 - **UML Diagrams**: `docs/uml/`
 - **API Docs**: `docs/api/`
-- **GitHub Pages**: `https://sistema-escolar-docs.github.io`
+- **GitHub Pages**: `https://XxprogunxX.github.io/servicio-microservicios`
 
 ## 🐛 Troubleshooting
 

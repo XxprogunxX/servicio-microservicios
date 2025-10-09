@@ -173,7 +173,7 @@ npm test src/patterns/__tests__/ModalFactory.test.js
 ### Arquitectura
 - [Microservices Architecture](https://microservices.io/)
 - [React Architecture](https://react.dev/learn)
-- [Node.js Best Practices](https://github.com/goldbergyoni/nodebestpractices)
+- [Node.js Best Practices](https://github.com/XxprogunxX/servicio-microservicios)
 
 ---
 
