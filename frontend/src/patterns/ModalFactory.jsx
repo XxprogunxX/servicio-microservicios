@@ -9,7 +9,7 @@ export const MODAL_TYPES = {
 };
 
 // Componente base de Modal
-const BaseModal = ({ isOpen, onClose, title, message, children, type = 'info' }) => {
+const BaseModal = ({ isOpen, title, message, children, type = 'info' }) => {
   if (!isOpen) return null;
 
   const getTypeStyles = () => {

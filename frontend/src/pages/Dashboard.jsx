@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 function Dashboard() {
   // Por ahora, usaremos datos de ejemplo. Más adelante los conectaremos a la API.
-  const [user, setUser] = useState({ nombre: 'Miguel Alumno' });
-  const [materiasInscritas, setMateriasInscritas] = useState([
+  const [user] = useState({ nombre: 'Miguel Alumno' });
+  const [materiasInscritas] = useState([
     { id: 1, nombre: 'Arquitectura de Software', profesor: 'Dr. Alan Turing' },
     { id: 2, nombre: 'Sistemas Inteligentes', profesor: 'Dra. Ada Lovelace' },
   ]);

@@ -35,5 +35,8 @@ export default {
     '^.+\\.(js|jsx)$': 'babel-jest'
   },
   moduleFileExtensions: ['js', 'jsx', 'json'],
-  verbose: true
+  verbose: true,
+  globals: {
+    'jest': true
+  }
 };

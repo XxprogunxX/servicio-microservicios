@@ -12,8 +12,8 @@ const mockInscripciones = [
 ];
 
 function Inscripciones() {
-  const [materias, setMaterias] = useState(mockMaterias);
-  const [inscripciones, setInscripciones] = useState(mockInscripciones);
+  const [materias] = useState(mockMaterias);
+  const [inscripciones] = useState(mockInscripciones);
 
   const renderBoton = (materia) => {
     const inscripcion = inscripciones.find(i => i.materiaId === materia.id);
