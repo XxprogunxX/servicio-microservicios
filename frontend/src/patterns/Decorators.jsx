@@ -84,6 +84,7 @@ export const withConditionalStyling = (WrappedComponent, styleConfig) => {
 };
 
 // Decorator para loading states
+// eslint-disable-next-line no-unused-vars
 export const withLoading = (WrappedComponent) => {
   return function LoadingComponent(props) {
     const { isLoading, loadingMessage = 'Cargando...', ...otherProps } = props;
