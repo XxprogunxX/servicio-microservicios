@@ -18,7 +18,9 @@
 
 // Configuración base de la API
 const API_CONFIG = {
-  BASE_URL: 'https://api-gateway-bimt.onrender.com/api',
+  BASE_URL: typeof window !== 'undefined' && window.location.hostname === 'localhost' 
+    ? 'http://localhost:3000/api'
+    : 'https://api-gateway-bimt.onrender.com/api',
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3
 };
@@ -51,11 +53,11 @@ class SchoolSystemDAO {
     const url = `${this.baseURL}${endpoint}`;
     const config = {
       timeout: this.timeout,
+      ...options,
       headers: {
         'Content-Type': 'application/json',
         ...options.headers
-      },
-      ...options
+      }
     };
 
     try {

@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen, act, waitFor } from '@testing-library/react';
-import { AuthProvider, useAuth, useAuthStatus, useUser } from '../AuthContext';
+import { render, screen, act, waitFor, fireEvent } from '@testing-library/react';
+import { AuthProvider } from '../AuthContext';
+import { useAuth, useAuthStatus, useUser } from '../useAuthHooks';
 
 // Componente de prueba para usar AuthContext
 const TestComponent = () => {
@@ -31,11 +32,13 @@ const TestComponent = () => {
 // Componente de prueba para useAuthStatus
 const AuthStatusComponent = () => {
   const { isAuthenticated, isLoading } = useAuthStatus();
+  const { login } = useAuth();
   
   return (
     <div>
       <div data-testid="auth-status-only">{isAuthenticated ? 'Authenticated' : 'Not Authenticated'}</div>
       <div data-testid="loading-status-only">{isLoading ? 'Loading' : 'Not Loading'}</div>
+      <button onClick={() => login({ nombre: 'Test User' })}>Login</button>
     </div>
   );
 };
@@ -43,11 +46,13 @@ const AuthStatusComponent = () => {
 // Componente de prueba para useUser
 const UserComponent = () => {
   const { user, isAuthenticated } = useUser();
+  const { login } = useAuth();
   
   return (
     <div>
       <div data-testid="user-only">{user ? user.nombre : 'No User'}</div>
       <div data-testid="auth-only">{isAuthenticated ? 'Authenticated' : 'Not Authenticated'}</div>
+      <button onClick={() => login({ nombre: 'Test User', matricula: '12345' })}>Login</button>
     </div>
   );
 };
@@ -84,9 +89,9 @@ describe('AuthContext - Patrón Observer', () => {
       // Inicialmente no autenticado
       expect(screen.getByTestId('auth-status')).toHaveTextContent('Not Authenticated');
       
-      // Hacer login
+      // Hacer login (usar el primer botón)
       act(() => {
-        fireEvent.click(screen.getByText('Login'));
+        fireEvent.click(screen.getAllByText('Login')[0]);
       });
       
       // Debe mostrar loading
@@ -95,10 +100,9 @@ describe('AuthContext - Patrón Observer', () => {
       // Esperar a que termine el login
       await waitFor(() => {
         expect(screen.getByTestId('auth-status')).toHaveTextContent('Authenticated');
-      });
-      
-      expect(screen.getByTestId('user-info')).toHaveTextContent('Test User');
-      expect(screen.getByTestId('loading-status')).toHaveTextContent('Not Loading');
+        expect(screen.getByTestId('user-info')).toHaveTextContent('Test User');
+        expect(screen.getByTestId('loading-status')).toHaveTextContent('Not Loading');
+      }, { timeout: 1000 });
     });
 
     test('debe notificar a observadores cuando cambia el estado', async () => {
@@ -145,10 +149,9 @@ describe('AuthContext - Patrón Observer', () => {
       // Esperar a que termine el logout
       await waitFor(() => {
         expect(screen.getByTestId('auth-status')).toHaveTextContent('Not Authenticated');
-      });
-      
-      expect(screen.getByTestId('user-info')).toHaveTextContent('No User');
-      expect(screen.getByTestId('loading-status')).toHaveTextContent('Not Loading');
+        expect(screen.getByTestId('user-info')).toHaveTextContent('No User');
+        expect(screen.getByTestId('loading-status')).toHaveTextContent('Not Loading');
+      }, { timeout: 1000 });
     });
 
     test('debe notificar a observadores cuando se hace logout', async () => {
@@ -188,10 +191,9 @@ describe('AuthContext - Patrón Observer', () => {
       expect(screen.getByTestId('auth-status-only')).toHaveTextContent('Not Authenticated');
       expect(screen.getByTestId('loading-status-only')).toHaveTextContent('Not Loading');
       
-      // Simular login
+      // Simular login usando el componente de prueba
       act(() => {
-        const { login } = useAuth();
-        login({ nombre: 'Test User' });
+        fireEvent.click(screen.getByText('Login'));
       });
       
       await waitFor(() => {
@@ -209,8 +211,7 @@ describe('AuthContext - Patrón Observer', () => {
       
       // Simular login
       act(() => {
-        const { login } = useAuth();
-        login({ nombre: 'Test User', matricula: '12345' });
+        fireEvent.click(screen.getByText('Login'));
       });
       
       await waitFor(() => {
@@ -236,9 +237,9 @@ describe('AuthContext - Patrón Observer', () => {
       expect(screen.getAllByTestId('auth-status-only')[0]).toHaveTextContent('Not Authenticated');
       expect(screen.getAllByTestId('user-only')[0]).toHaveTextContent('No User');
       
-      // Hacer login
+      // Hacer login (usar el primer botón)
       act(() => {
-        fireEvent.click(screen.getByText('Login'));
+        fireEvent.click(screen.getAllByText('Login')[0]);
       });
       
       // Todos deben actualizarse
@@ -265,11 +266,12 @@ describe('AuthContext - Patrón Observer', () => {
   describe('clearError', () => {
     test('debe limpiar errores', () => {
       const ErrorTestComponent = () => {
-        const { error, clearError } = useAuth();
+        const { error, clearError, setError } = useAuth();
         
         return (
           <div>
             <div data-testid="error">{error || 'No Error'}</div>
+            <button onClick={() => setError && setError('Test Error')}>Set Error</button>
             <button onClick={clearError}>Clear Error</button>
           </div>
         );
@@ -277,10 +279,9 @@ describe('AuthContext - Patrón Observer', () => {
       
       renderWithAuth(<ErrorTestComponent />);
       
-      // Simular error
+      // Simular error usando el componente de prueba
       act(() => {
-        const { setError } = useAuth();
-        if (setError) setError('Test Error');
+        fireEvent.click(screen.getByText('Set Error'));
       });
       
       // Limpiar error

@@ -1,6 +1,6 @@
 // frontend/src/pages/Perfil.jsx
 import React from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuthHooks';
 
 function Perfil() {
   const { user } = useAuth(); // Obtenemos el usuario del contexto

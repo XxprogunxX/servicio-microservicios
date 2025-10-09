@@ -5,8 +5,7 @@ import {
   withPermissions,
   withConditionalStyling,
   withLoading,
-  withErrorHandling,
-  withMultipleDecorators
+  withErrorHandling
 } from '../Decorators';
 
 // Componente de prueba base
@@ -190,10 +189,9 @@ describe('Decorators - Patrón Decorator', () => {
     test('debe aplicar múltiples decoradores en orden', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       
-      const EnhancedComponent = withMultipleDecorators(
-        withLogging(TestComponent, 'TestComponent'),
-        withLoading
-      );
+      // Aplicar decoradores manualmente para verificar el orden
+      const LoggedComponent = withLogging(TestComponent, 'TestComponent');
+      const EnhancedComponent = withLoading(LoggedComponent);
       
       render(<EnhancedComponent isLoading={true} />);
       
@@ -209,11 +207,10 @@ describe('Decorators - Patrón Decorator', () => {
     test('debe aplicar decoradores en orden correcto', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       
-      const EnhancedComponent = withMultipleDecorators(
-        withLogging(TestComponent, 'TestComponent'),
-        withLoading,
-        withErrorHandling
-      );
+      // Aplicar decoradores manualmente para verificar el orden
+      const LoggedComponent = withLogging(TestComponent, 'TestComponent');
+      const LoadingComponent = withLoading(LoggedComponent);
+      const EnhancedComponent = withErrorHandling(LoadingComponent);
       
       // Test con error
       const error = new Error('Test error');
