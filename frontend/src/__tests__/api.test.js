@@ -25,7 +25,7 @@ describe('API - Patrón DAO', () => {
   describe('SchoolSystemDAO', () => {
     describe('constructor', () => {
       test('debe inicializar con configuración por defecto', () => {
-        expect(dao.baseURL).toBe('https://api-gateway-bimt.onrender.com/api');
+        expect(dao.baseURL).toBe('http://localhost:3000/api');
         expect(dao.timeout).toBe(10000);
         expect(dao.retryAttempts).toBe(3);
       });
@@ -55,7 +55,7 @@ describe('API - Patrón DAO', () => {
         const result = await dao.request('/test');
         
         expect(fetch).toHaveBeenCalledWith(
-          'https://api-gateway-bimt.onrender.com/api/test',
+          'http://localhost:3000/api/test',
           expect.objectContaining({
             timeout: 10000,
             headers: { 'Content-Type': 'application/json' }
@@ -166,7 +166,7 @@ describe('API - Patrón DAO', () => {
         const result = await dao.getMaterias();
         
         expect(fetch).toHaveBeenCalledWith(
-          'https://api-gateway-bimt.onrender.com/api/inscripciones/materias',
+          'http://localhost:3000/api/inscripciones/materias',
           expect.any(Object)
         );
         expect(result).toEqual(mockMaterias);
@@ -185,7 +185,7 @@ describe('API - Patrón DAO', () => {
         const result = await dao.inscribirMateria('12345', 'mat1');
         
         expect(fetch).toHaveBeenCalledWith(
-          'https://api-gateway-bimt.onrender.com/api/inscripciones/inscribir',
+          'http://localhost:3000/api/inscripciones/inscribir',
           expect.objectContaining({
             method: 'POST',
             body: JSON.stringify({ matricula: '12345', materiaId: 'mat1' })
@@ -208,7 +208,7 @@ describe('API - Patrón DAO', () => {
         const result = await dao.realizarPago('12345', pagoData);
         
         expect(fetch).toHaveBeenCalledWith(
-          'https://api-gateway-bimt.onrender.com/api/pagos/realizar',
+          'http://localhost:3000/api/pagos/realizar',
           expect.objectContaining({
             method: 'POST',
             body: JSON.stringify({ matricula: '12345', ...pagoData })
