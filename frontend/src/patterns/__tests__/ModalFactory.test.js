@@ -1,6 +1,8 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ModalFactory, MODAL_TYPES, useModal } from '../ModalFactory';
+import { ModalFactory } from '../ModalFactory';
+import { MODAL_TYPES } from '../ModalConstants';
+import { useModal } from '../useModal';
 
 // Props de prueba
 const mockProps = {

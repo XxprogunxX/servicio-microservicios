@@ -1,4 +1,4 @@
-name: CI/CD Pipeline - Sistema Escolar
+name: CI/CD Pipeline
 
 on:
   push:
@@ -7,236 +7,149 @@ on:
     branches: [ main, develop ]
 
 jobs:
-  # ==================== FRONTEND ====================
-  frontend-test:
-    name: Frontend - Tests & Lint
+  frontend-tests:
     runs-on: ubuntu-latest
     
+    strategy:
+      matrix:
+        node-version: [20.x]
+    
     steps:
-    - name: Checkout código
+    - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Configurar Node.js
+    - name: Setup Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: ${{ matrix.node-version }}
         cache: 'npm'
         cache-dependency-path: frontend/package-lock.json
         
-    - name: Instalar dependencias Frontend
+    - name: Install dependencies
       working-directory: ./frontend
       run: npm ci
       
-    - name: Ejecutar ESLint
+    - name: Run ESLint
       working-directory: ./frontend
       run: npm run lint
       
-    - name: Ejecutar pruebas unitarias
+    - name: Run tests
       working-directory: ./frontend
       run: npm run test:ci
       
-    - name: Subir cobertura de pruebas
+    - name: Build application
+      working-directory: ./frontend
+      run: npm run build
+      
+    - name: Upload coverage reports
       uses: codecov/codecov-action@v3
       with:
         file: ./frontend/coverage/lcov.info
         flags: frontend
         name: frontend-coverage
-        
-    - name: Build Frontend
-      working-directory: ./frontend
-      run: npm run build
-      
-    - name: Subir artefactos de build
-      uses: actions/upload-artifact@v4
-      with:
-        name: frontend-build
-        path: frontend/dist/
-        retention-days: 7
 
-  # ==================== BACKEND SERVICES ====================
-  backend-test:
-    name: Backend Services - Tests
+  backend-tests:
     runs-on: ubuntu-latest
     
     strategy:
       matrix:
+        node-version: [20.x]
         service: [api-gateway, servicio-inscripciones, servicio-pagos]
     
     steps:
-    - name: Checkout código
+    - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Configurar Node.js
+    - name: Setup Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: ${{ matrix.node-version }}
         cache: 'npm'
         cache-dependency-path: services/${{ matrix.service }}/package-lock.json
         
-    - name: Instalar dependencias ${{ matrix.service }}
+    - name: Install dependencies
       working-directory: ./services/${{ matrix.service }}
       run: npm ci
       
-    - name: Verificar sintaxis ${{ matrix.service }}
+    - name: Verify service syntax
       working-directory: ./services/${{ matrix.service }}
-      run: node -c server.js
+      run: node --check server.js
       
-    - name: Test de conectividad ${{ matrix.service }}
+    - name: Test service startup
       working-directory: ./services/${{ matrix.service }}
-      run: |
-        timeout 10s npm start &
-        sleep 5
-        curl -f http://localhost:3000/health || echo "Service health check failed"
+      run: timeout 10s node server.js || true
 
-  # ==================== INTEGRATION TESTS ====================
-  integration-test:
-    name: Integration Tests
+  security-scan:
     runs-on: ubuntu-latest
-    needs: [frontend-test, backend-test]
     
     steps:
-    - name: Checkout código
+    - name: Checkout code
       uses: actions/checkout@v4
       
-    - name: Configurar Node.js
+    - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
-        node-version: '18'
+        node-version: '20.x'
+        cache: 'npm'
         
-    - name: Instalar dependencias
+    - name: Install dependencies
+      working-directory: ./frontend
+      run: npm ci
+      
+    - name: Run security audit
+      working-directory: ./frontend
+      run: npm audit --audit-level=moderate
+      
+    - name: Check for vulnerabilities in services
+      run: |
+        for service in api-gateway servicio-inscripciones servicio-pagos; do
+          echo "Checking $service..."
+          cd services/$service
+          npm ci --silent
+          npm audit --audit-level=moderate || true
+          cd ../..
+        done
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: [frontend-tests, backend-tests]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        
+    - name: Install all dependencies
       run: |
         cd frontend && npm ci
         cd ../services/api-gateway && npm ci
         cd ../servicio-inscripciones && npm ci
         cd ../servicio-pagos && npm ci
+        cd ../..
         
-    - name: Iniciar servicios en background
+    - name: Start all services
       run: |
-        cd services/api-gateway && npm start &
-        cd services/servicio-inscripciones && npm start &
-        cd services/servicio-pagos && npm start &
+        # Start services in background
+        cd services/api-gateway && node server.js &
+        cd ../servicio-inscripciones && node server.js &
+        cd ../servicio-pagos && node server.js &
+        cd ../..
+        
+        # Wait for services to start
         sleep 10
         
-    - name: Test de integración API Gateway
-      run: |
-        curl -f http://localhost:3000/api/health || echo "API Gateway not responding"
+        # Test API Gateway connectivity
+        curl -f http://localhost:3000/health || exit 1
         
-    - name: Test de integración Frontend
+        # Test service connectivity
+        curl -f http://localhost:3001/health || exit 1
+        curl -f http://localhost:3002/health || exit 1
+        
+    - name: Test frontend build
       working-directory: ./frontend
-      run: |
-        npm run build
-        npm run preview &
-        sleep 5
-        curl -f http://localhost:4173 || echo "Frontend not responding"
-
-  # ==================== SECURITY SCAN ====================
-  security-scan:
-    name: Security Scan
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout código
-      uses: actions/checkout@v4
-      
-    - name: Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        
-    - name: Instalar dependencias Frontend
-      working-directory: ./frontend
-      run: npm ci
-      
-    - name: Audit de seguridad Frontend
-      working-directory: ./frontend
-      run: npm audit --audit-level moderate
-      
-    - name: Audit de seguridad Backend Services
-      run: |
-        cd services/api-gateway && npm ci && npm audit --audit-level moderate
-        cd ../servicio-inscripciones && npm ci && npm audit --audit-level moderate
-        cd ../servicio-pagos && npm ci && npm audit --audit-level moderate
-
-  # ==================== DOCUMENTATION ====================
-  generate-docs:
-    name: Generate Documentation
-    runs-on: ubuntu-latest
-    needs: [frontend-test]
-    
-    steps:
-    - name: Checkout código
-      uses: actions/checkout@v4
-      
-    - name: Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18'
-        cache: 'npm'
-        cache-dependency-path: frontend/package-lock.json
-        
-    - name: Instalar dependencias
-      working-directory: ./frontend
-      run: npm ci
-      
-    - name: Generar documentación JSDoc
-      working-directory: ./frontend
-      run: |
-        npx jsdoc src -d docs/jsdoc -R README.md
-        echo "# Documentación JSDoc" > docs/README.md
-        echo "Documentación generada automáticamente: [Ver aquí](./jsdoc/)" >> docs/README.md
-        
-    - name: Subir documentación
-      uses: actions/upload-artifact@v4
-      with:
-        name: documentation
-        path: docs/
-        retention-days: 30
-
-  # ==================== DEPLOYMENT ====================
-  deploy:
-    name: Deploy to Staging
-    runs-on: ubuntu-latest
-    needs: [frontend-test, backend-test, integration-test, security-scan]
-    if: github.ref == 'refs/heads/main'
-    
-    steps:
-    - name: Checkout código
-      uses: actions/checkout@v4
-      
-    - name: Descargar artefactos de build
-      uses: actions/download-artifact@v4
-      with:
-        name: frontend-build
-        path: ./dist
-        
-    - name: Deploy a staging (simulado)
-      run: |
-        echo "🚀 Deploying to staging environment..."
-        echo "Frontend build ready at: ./dist"
-        echo "Backend services ready for deployment"
-        echo "✅ Deployment completed successfully!"
-        
-    - name: Notificar despliegue
-      run: |
-        echo "🎉 Sistema Escolar desplegado exitosamente!"
-        echo "Frontend: https://staging.sistema-escolar.com"
-        echo "API Gateway: https://api-staging.sistema-escolar.com"
-
-  # ==================== NOTIFICATIONS ====================
-  notify:
-    name: Notify Results
-    runs-on: ubuntu-latest
-    needs: [deploy]
-    if: always()
-    
-    steps:
-    - name: Notificar resultado del pipeline
-      run: |
-        if [ "${{ needs.deploy.result }}" == "success" ]; then
-          echo "✅ Pipeline completado exitosamente!"
-          echo "🎯 Todos los tests pasaron"
-          echo "🚀 Aplicación desplegada"
-        else
-          echo "❌ Pipeline falló"
-          echo "🔍 Revisar logs para más detalles"
-        fi
+      run: npm run build

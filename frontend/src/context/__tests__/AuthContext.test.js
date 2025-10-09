@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, act, waitFor, fireEvent } from '@testing-library/react';
-import { AuthProvider, useAuth, useAuthStatus, useUser } from '../AuthContext';
+import { AuthProvider } from '../AuthContext';
+import { useAuth, useAuthStatus, useUser } from '../useAuthHooks';
 
 // Componente de prueba para usar AuthContext
 const TestComponent = () => {
