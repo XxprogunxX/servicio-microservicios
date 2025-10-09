@@ -65,18 +65,19 @@ describe('API - Patrón DAO', () => {
       });
 
       test('debe manejar error HTTP', async () => {
-        fetch.mockResolvedValueOnce({
+        const mockResponse = {
           ok: false,
           status: 404,
           json: () => Promise.resolve({ message: 'Not Found' })
-        });
+        };
+        fetch.mockResolvedValue(mockResponse);
 
         await expect(dao.request('/test')).rejects.toThrow(APIError);
         await expect(dao.request('/test')).rejects.toThrow('Not Found');
       });
 
       test('debe manejar error de red', async () => {
-        fetch.mockRejectedValueOnce(new Error('Network error'));
+        fetch.mockRejectedValue(new Error('Network error'));
 
         await expect(dao.request('/test')).rejects.toThrow(APIError);
         await expect(dao.request('/test')).rejects.toThrow('Error de conexión: Network error');

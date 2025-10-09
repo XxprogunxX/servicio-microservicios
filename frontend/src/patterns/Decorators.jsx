@@ -146,7 +146,7 @@ export const withErrorHandling = (WrappedComponent, errorConfig = {}) => {
 // Decorator compuesto que combina múltiples decoradores
 export const withMultipleDecorators = (...decorators) => {
   return (WrappedComponent) => {
-    return decorators.reduce((acc, decorator) => {
+    return decorators.reduceRight((acc, decorator) => {
       return decorator(acc);
     }, WrappedComponent);
   };

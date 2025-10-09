@@ -2,13 +2,22 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ModalFactory, MODAL_TYPES, useModal } from '../ModalFactory';
 
+// Props de prueba
+const mockProps = {
+  title: 'Test Modal',
+  message: 'Test message',
+  onConfirm: jest.fn(),
+  onCancel: jest.fn(),
+  isOpen: true
+};
+
 // Componente de prueba para usar useModal
 const TestComponent = () => {
   const { showModal, hideModal, ModalComponent, MODAL_TYPES } = useModal();
 
   return (
     <div>
-      <button onClick={() => showModal(MODAL_TYPES.CONFIRMATION, 'Test', 'Test message')}>
+      <button onClick={() => showModal(MODAL_TYPES.CONFIRMATION, 'Test Modal', 'Test message')}>
         Show Modal
       </button>
       <button onClick={hideModal}>Hide Modal</button>

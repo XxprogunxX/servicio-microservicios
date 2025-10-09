@@ -51,11 +51,11 @@ class SchoolSystemDAO {
     const url = `${this.baseURL}${endpoint}`;
     const config = {
       timeout: this.timeout,
+      ...options,
       headers: {
         'Content-Type': 'application/json',
         ...options.headers
-      },
-      ...options
+      }
     };
 
     try {
