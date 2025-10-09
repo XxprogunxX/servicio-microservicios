@@ -5,8 +5,7 @@ import {
   withPermissions,
   withConditionalStyling,
   withLoading,
-  withErrorHandling,
-  withMultipleDecorators
+  withErrorHandling
 } from '../Decorators';
 
 // Componente de prueba base
