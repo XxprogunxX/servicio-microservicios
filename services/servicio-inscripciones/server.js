@@ -112,6 +112,16 @@ app.post('/inscripciones/confirmar', (req, res) => {
 });
 
 
+// Endpoint de salud para tests de integración
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        service: 'Servicio Inscripciones',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.listen(PORT, () => {
-    console.log(`Microservicio de Inscripciones escuchando en el puerto ${PORT}`);
+    console.log(`📚 Microservicio de Inscripciones escuchando en el puerto ${PORT}`);
 });

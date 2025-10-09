@@ -97,7 +97,17 @@ app.post('/pagos', async (req, res) => {
     res.status(201).json({ success: true, comprobanteId: pagoId, message: 'Pago completado y materia inscrita.' });
 });
 
+// Endpoint de salud para tests de integración
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        service: 'Servicio Pagos',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
 app.listen(PORT, () => {
-    console.log(`Microservicio de Pagos escuchando en el puerto ${PORT}`);
+    console.log(`💳 Microservicio de Pagos escuchando en el puerto ${PORT}`);
 });
 

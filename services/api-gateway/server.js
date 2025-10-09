@@ -11,6 +11,7 @@ app.use(cors());
 app.use(express.json());
 
 // Configuración para desarrollo local
+
 const inscripcionesURL = 'http://localhost:3001';
 const pagosURL = 'http://localhost:3002';
 
@@ -67,6 +68,16 @@ app.put('/api/perfil/:matricula', (req, res) => {
         success: true,
         message: 'Perfil actualizado exitosamente',
         perfil: { ...perfilData, matricula }
+    });
+});
+
+// Endpoint de salud para tests de integración
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        service: 'API Gateway',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
     });
 });
 
