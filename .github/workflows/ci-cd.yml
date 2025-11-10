@@ -14,7 +14,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -64,7 +64,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -96,7 +96,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -136,7 +136,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -165,7 +165,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Configurar Node.js
       uses: actions/setup-node@v4
@@ -201,7 +201,7 @@ jobs:
     
     steps:
     - name: Checkout código
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
       
     - name: Descargar artefactos de build
       uses: actions/download-artifact@v4
